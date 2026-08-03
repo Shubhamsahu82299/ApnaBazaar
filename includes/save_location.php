@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 
 // Get POSTed JSON data
 $data = json_decode(file_get_contents("php://input"), true);

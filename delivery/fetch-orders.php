@@ -1,6 +1,6 @@
 <?php
 // fetch-orders.php
-session_start();
+
 include_once('config.php');
 
 $allowedStatuses = ['Accepted', 'Processing', 'Shipped from ApnaBazaar', 'Payment_Done', 'Delivered'];

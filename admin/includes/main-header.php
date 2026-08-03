@@ -1,6 +1,6 @@
 <?php
 include_once('includes/config.php');
-session_start();
+
 
 // ✅ Persistent login using cookie
 if (!isset($_SESSION['admin_login']) && isset($_COOKIE['auth_token'])) {

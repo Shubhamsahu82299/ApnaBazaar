@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 include('includes/config.php');
 
 $product_id = isset($_GET['product_id']) ? (int)$_GET['product_id'] : 0;

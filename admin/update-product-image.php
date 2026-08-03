@@ -4,7 +4,7 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 include('includes/config.php'); 
-session_start();
+
 
 $msg = '';
 $selectedProduct = isset($_POST['product_id']) ? intval($_POST['product_id']) : 0;

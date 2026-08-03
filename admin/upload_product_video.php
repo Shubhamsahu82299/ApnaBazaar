@@ -1,6 +1,6 @@
 <?php
 include('includes/config.php');
-session_start();
+
 
 $msg = '';
 $selectedProduct = isset($_POST['product_id']) ? intval($_POST['product_id']) : 0;

@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 $response = ['locationExists' => false];
 
 if (isset($_SESSION['user_location'])) {

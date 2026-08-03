@@ -1,6 +1,6 @@
 <?php
 include('includes/config.php');
-session_start();
+
 
 // Add new keyword
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_keyword'])) {

@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 error_reporting(0);
 include('includes/config.php');
 
@@ -30,7 +30,7 @@ if (isset($_POST['change'])) {
         
         // Force session write
         session_write_close();
-        session_start();
+        
 
         // Insert login log
         $uip = $_SERVER['REMOTE_ADDR'];

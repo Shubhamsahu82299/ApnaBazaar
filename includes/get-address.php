@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 include("config.php"); // your DB config
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lat'], $_POST['lon'])) {

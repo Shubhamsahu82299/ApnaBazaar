@@ -1,4 +1,4 @@
-<?php session_start();
+<?php 
 error_reporting(0);
 include('includes/config.php');
 if(isset($_GET['action']) && $_GET['action']=="add"){

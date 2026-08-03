@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 include('includes/config.php');
 
 // Get order details from URL parameters

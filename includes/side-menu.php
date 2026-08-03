@@ -1,6 +1,6 @@
 <?php
 // ======= side-menu.php =======
-session_start();
+
 include('includes/config.php');
 
 $currentSubId = $_GET['scid'] ?? 0;

@@ -4,7 +4,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 ini_set('log_errors', 0);
 
-session_start();
+
 include('includes/config.php');
 
 echo "<div style='padding: 24px; font-family: sans-serif; background: #0f172a; color: #f8fafc; border-radius: 12px; margin: 20px;'>";

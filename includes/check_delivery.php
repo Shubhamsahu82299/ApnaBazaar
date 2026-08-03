@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 
 $store_lat = 21.1657; // Maitri Kunj, Risali
 $store_lng = 81.3207;

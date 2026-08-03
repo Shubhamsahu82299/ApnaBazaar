@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 include('include/config.php');
 
 // Only allow access if admin is logged in

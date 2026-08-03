@@ -1,54 +1,74 @@
 <?php
-error_reporting(0);
+error_reporting(E_ALL);
 ini_set('display_errors', 0);
-ini_set('log_errors', 0);
+ini_set('log_errors', 1);
 
+// 1. Session configurations
 ini_set('session.cookie_lifetime', 60*60*24*30);
 ini_set('session.gc_maxlifetime', 60*60*24*30);
-ini_set('session.cookie_secure', true);
+
+// Localhost HTTP support (Agar HTTPS pe shift honge tab ise true karein)
+$is_https = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on';
+ini_set('session.cookie_secure', $is_https);
 ini_set('session.cookie_httponly', true);
 ini_set('session.use_only_cookies', true);
-?>
-<?php 
 
-session_start(); 
+// 2. VERY IMPORTANT: Session Name matching login.php
+session_name("ApnaBazaar_SESS");
+if (session_status() === PHP_SESSION_NONE) {
+     
+}
+
 include('includes/config.php');
 
+// Persistent login: check cookie if session not set
 if (!isset($_SESSION['login']) && isset($_COOKIE['auth_token'])) {
-    list($selector, $validator) = explode(':', $_COOKIE['auth_token']);
-    $stmt = mysqli_prepare($con, "SELECT * FROM auth_tokens WHERE selector = ? AND expires >= NOW()");
-    mysqli_stmt_bind_param($stmt, 's', $selector);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $token = mysqli_fetch_assoc($result);
-    mysqli_stmt_close($stmt);
-    if ($token && password_verify($validator, $token['validator'])) {
-        $user_id = $token['user_id'];
-        $user_query = mysqli_query($con, "SELECT * FROM users WHERE id = " . intval($user_id));
-        $user = mysqli_fetch_array($user_query);
-        if ($user) {
-            $_SESSION['login'] = $user['email'];
-            $_SESSION['id'] = $user['id'];
-            $_SESSION['username'] = $user['name'];
-            
-            session_write_close();
-            session_start();
-            
-            $new_selector = bin2hex(random_bytes(16));
-            $new_validator = bin2hex(random_bytes(32));
-            $new_hashed_validator = password_hash($new_validator, PASSWORD_DEFAULT);
-            $new_expires = date('Y-m-d H:i:s', strtotime('+30 days'));
-            
-            mysqli_query($con, "DELETE FROM auth_tokens WHERE selector = '" . mysqli_real_escape_string($con, $selector) . "'");
-            
-            $stmt = mysqli_prepare($con, "INSERT INTO auth_tokens (user_id, selector, validator, expires) VALUES (?, ?, ?, ?)");
-            mysqli_stmt_bind_param($stmt, 'isss', $user['id'], $new_selector, $new_hashed_validator, $new_expires);
-            mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
-            setcookie('auth_token', "$new_selector:$new_validator", time() + 60*60*24*30, "/", "", true, true);
+    $token_parts = explode(':', $_COOKIE['auth_token']);
+    if (count($token_parts) === 2) {
+        list($selector, $validator) = $token_parts;
+        
+        $stmt = mysqli_prepare($con, "SELECT * FROM auth_tokens WHERE selector = ? AND expires >= NOW()");
+        mysqli_stmt_bind_param($stmt, 's', $selector);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $token = mysqli_fetch_assoc($result);
+        mysqli_stmt_close($stmt);
+
+        if ($token && password_verify($validator, $token['validator'])) {
+            $user_id = intval($token['user_id']);
+            $stmt_user = mysqli_prepare($con, "SELECT * FROM users WHERE id = ?");
+            mysqli_stmt_bind_param($stmt_user, 'i', $user_id);
+            mysqli_stmt_execute($stmt_user);
+            $user_query = mysqli_stmt_get_result($stmt_user);
+            $user = mysqli_fetch_assoc($user_query);
+            mysqli_stmt_close($stmt_user);
+
+            if ($user) {
+                $_SESSION['login'] = $user['email'];
+                $_SESSION['id'] = $user['id'];
+                $_SESSION['username'] = $user['name'];
+                
+                // Rotate Token
+                $new_selector = bin2hex(random_bytes(16));
+                $new_validator = bin2hex(random_bytes(32));
+                $new_hashed_validator = password_hash($new_validator, PASSWORD_DEFAULT);
+                $new_expires = date('Y-m-d H:i:s', strtotime('+30 days'));
+                
+                $del_stmt = mysqli_prepare($con, "DELETE FROM auth_tokens WHERE selector = ?");
+                mysqli_stmt_bind_param($del_stmt, 's', $selector);
+                mysqli_stmt_execute($del_stmt);
+                mysqli_stmt_close($del_stmt);
+                
+                $ins_stmt = mysqli_prepare($con, "INSERT INTO auth_tokens (user_id, selector, validator, expires) VALUES (?, ?, ?, ?)");
+                mysqli_stmt_bind_param($ins_stmt, 'isss', $user['id'], $new_selector, $new_hashed_validator, $new_expires);
+                mysqli_stmt_execute($ins_stmt);
+                mysqli_stmt_close($ins_stmt);
+
+                setcookie('auth_token', "$new_selector:$new_validator", time() + (86400 * 30), "/", "", $is_https, true);
+            }
+        } else {
+            setcookie('auth_token', '', time() - 3600, "/", "", $is_https, true);
         }
-    } else {
-        setcookie('auth_token', '', time() - 3600, "/", "", true, true);
     }
 }
 
@@ -129,7 +149,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
         padding-top: 140px; 
     }
 
-    /* Light Premium Blurred Header Interface */
     .header {
         position: fixed;
         top: 0;
@@ -157,7 +176,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
         padding-bottom: 8px;
     }
 
-    /* Energetic & Premium Modern Teal-Green Gradient Logo */
     .brand-logo-text {
         font-size: 26px;
         font-weight: 800;
@@ -179,7 +197,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
         min-width: 130px;
     }
 
-    /* Integrated Account Component CSS Rules */
     .account-wrapper {
       display: flex;
       justify-content: flex-end;
@@ -295,7 +312,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
     .account-menu a:hover { background-color: #f1f5f9; color: #0d9488; }
     .account-menu a:hover i { color: #0d9488; }
 
-    /* Global Search and Actions Alignment Frame */
     .search-bar-wrapper {
         display: flex;
         align-items: center;
@@ -316,7 +332,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
         flex-shrink: 0;
     }
 
-    /* Refreshed Light Location Widget System */
     .premium-loc-box {
         display: inline-flex;
         align-items: center;
@@ -355,7 +370,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
         text-decoration: underline;
     }
 
-    /* Unified Premium Action Buttons Framework */
     .nav-action-btn {
         display: inline-flex;
         align-items: center;
@@ -605,7 +619,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
         to { transform: translateY(0); opacity: 1; }
     }
 
-    /* Flawless Adaptive Media Viewports */
     @media screen and (max-width: 768px) {
         body { padding-top: 175px; }
         .header { padding: 12px 18px; gap: 8px; }
@@ -620,12 +633,14 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
         }
 
         .dropdown-cart { 
-            width: 100vw; 
-            max-width: 100vw; 
-            position: fixed; 
-            top: 165px; 
-            left: 0; 
-            right: 0;
+            width: 100vw !important; 
+            max-width: 100vw !important; 
+            position: fixed !important; 
+            top: 125px !important; 
+            left: 0 !important; 
+            right: 0 !important;
+            margin: 0 auto;
+            margin-top:10px;
             border-radius: 0 0 16px 16px; 
             border-left: none; 
             border-right: none; 
@@ -655,38 +670,20 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
         }
         .account-menu { width: 150px; top: 38px; }
     }
-    @media screen and (max-width: 768px) {
-        .dropdown-cart { 
-            width: 100vw !important; 
-            max-width: 100vw !important; 
-            position: fixed !important; 
-            top: 125px !important; 
-            left: 0 !important; 
-            right: 0 !important;
-            margin: 0 auto;
-            margin-top:10px;
-            border-radius: 0 0 16px 16px; 
-            border-left: none; 
-            border-right: none; 
-            box-shadow: 0 15px 20px rgba(0,0,0,0.08);
-        }
-    }
   </style>
 </head>
 <body>
 
-  <!-- Sticky Premium Navigation Header -->
+  <!-- Sticky Navigation Header -->
   <div class="header" id="mainHeader">
     
-    <!-- Branding & Identity Segment -->
     <div class="logo-account-wrapper">
       <a href="index.php" class="brand-logo-text">ApnaBazaar</a>
       <div class="account-link">
         
-        <!-- DIRECT CONTEXT INTEGRATION OF ACCOUNT COMPONENT -->
         <div class="account-wrapper">
         <?php 
-        if (isset($_SESSION['login']) && $_SESSION['login']) {
+        if (isset($_SESSION['login']) && !empty($_SESSION['login'])) {
             $hour = date('H');
             if ($hour >= 5 && $hour < 12) { $greeting = "Good Morning"; $icon = "fas fa-sun"; $colorClass = "morning"; }
             elseif ($hour >= 12 && $hour < 17) { $greeting = "Good Afternoon"; $icon = "fas fa-leaf"; $colorClass = "afternoon"; }
@@ -732,26 +729,22 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
     <!-- Live Utility Actions Bar -->
     <div class="search-bar-wrapper">
       
-      <!-- Interactive Search Block -->
       <div class="search-container-box">
         <?php include('searchbar.php'); ?>
       </div>
       
-      <!-- Operational Tools Console -->
       <div class="actions-container">
         
-        <!-- Smart Geolocation Framework -->
         <div id="loc-box" class="premium-loc-box">
           <span id="loc-status"></span>
           <a href="javascript:void(0);" onclick="openLocPopup()" class="check-delivery-link">Location Check</a>
         </div>
 
-        <!-- Premium Shopping Cart Mechanism -->
         <div class="cart-section" style="position: relative; flex-shrink: 0;">
           <a href="javascript:void(0);" class="cart-toggle nav-action-btn" onclick="toggleCartDropdown()">
             <i class="fas fa-shopping-cart" style="margin-right: 6px;"></i>
             <span class="btn-label-text">Basket</span>
-            <span class="nav-badge-count"><?php echo isset($_SESSION['qnty']) ? $_SESSION['qnty'] : '3'; ?></span>
+            <span class="nav-badge-count"><?php echo isset($_SESSION['qnty']) ? $_SESSION['qnty'] : '0'; ?></span>
           </a>
 
           <div class="dropdown-cart" id="cartDropdown" style="position: absolute; right: 0; top: 44px; z-index: 1000;">
@@ -763,7 +756,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
           </div>
         </div>
 
-        <!-- Conversion Magnet Order Tracker Button -->
         <a href="order-history.php" class="track-order-btn nav-action-btn">
           <i class="fas fa-truck" style="margin-right: 6px;"></i>
           <span class="btn-label-text">Track</span>
@@ -774,7 +766,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
 
   </div>
 
-  <!-- Delivery Bounds Radar Modal Overlay -->
   <div id="loc-popup">
     <div class="popup-card">
       <h4>Check Delivery Serviceability</h4>
@@ -787,7 +778,6 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
     </div>
   </div>
 
-  <!-- Scripts -->
   <script>
     function toggleAccountMenu(){
       const menu = document.getElementById('accountMenu');
@@ -844,7 +834,9 @@ if (isset($_GET['ajax']) && $_GET['ajax'] == 'cart') {
       });
     }
 
-    // Geolocation Logistics Matrix
+    function openLocPopup(){ document.getElementById('loc-popup').style.display = 'flex'; }
+    function closeLocPopup(){ document.getElementById('loc-popup').style.display = 'none'; }
+
     const storeLat = 21.1642332, storeLon = 81.3231649, maxDist = 15;
     const validTime = 1800 * 60 * 1000;
 

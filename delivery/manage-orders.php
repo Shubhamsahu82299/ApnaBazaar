@@ -1,7 +1,7 @@
 <?php
 // manage-orders.php
 include_once('config.php');
-session_start();
+
 if (!isset($_SESSION['delivery_login'])) {
     header('location:index.php');
     exit;

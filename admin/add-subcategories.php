@@ -1,4 +1,4 @@
-<?php session_start();
+<?php 
 include_once('includes/config.php');
 error_reporting(0);
 

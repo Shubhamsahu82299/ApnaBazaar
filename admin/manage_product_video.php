@@ -1,6 +1,6 @@
 <?php
 include('includes/config.php');
-session_start();
+
 
 // Message
 $msg = '';

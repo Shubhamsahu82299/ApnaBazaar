@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 include("includes/config.php");
 
 // Skip if user is already logged in
