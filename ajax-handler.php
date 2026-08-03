@@ -1,5 +1,4 @@
 <?php
-
 include('includes/config.php');
 header('Content-Type: application/json');
 

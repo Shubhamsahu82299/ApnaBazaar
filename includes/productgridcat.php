@@ -148,10 +148,9 @@
   <div class="product-box">
   <div class="product-card">
     <a href="product-details?pid=<?php echo $row['id']; ?>">
-      <img 
-    src="<?php echo getProductImage($row['id'], $row['productImage1']); ?>" 
-    alt="<?php echo htmlentities($row['productName']); ?>"
-    class="product-img">
+      <img src="admin/productimages/<?php echo $row['id']; ?>/<?php echo $row['productImage1']; ?>"
+           alt="<?php echo htmlentities($row['productName']); ?>"
+           class="product-image">
     </a>
 
     <div style="margin-top: 8px;">

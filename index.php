@@ -42,24 +42,26 @@ if(isset($_GET['action']) && $_GET['action']=="buynow"){
 // Commented out GET action to prevent page reload - now using AJAX only
 /*
 if(isset($_GET['action']) && $_GET['action']=="add"){
-  $id=intval($_GET['id']);
-  if(isset($_SESSION['cart'][$id])){
-    $_SESSION['cart'][$id]['quantity']++;
-  }else{
-    $sql_p="SELECT * FROM products WHERE id={$id}";
-    $query_p=mysqli_query($con,$sql_p);
-    if(mysqli_num_rows($query_p)!=0){
-      $row_p=mysqli_fetch_array($query_p);
-      $_SESSION['cart'][$row_p['id']]=array("quantity" => 1, "price" => $row_p['productPrice']);
-    }else{
-      $message="Product ID is invalid";
-    }
-  }
+	$id=intval($_GET['id']);
+	if(isset($_SESSION['cart'][$id])){
+		$_SESSION['cart'][$id]['quantity']++;
+	}else{
+		$sql_p="SELECT * FROM products WHERE id={$id}";
+		$query_p=mysqli_query($con,$sql_p);
+		if(mysqli_num_rows($query_p)!=0){
+			$row_p=mysqli_fetch_array($query_p);
+			$_SESSION['cart'][$row_p['id']]=array("quantity" => 1, "price" => $row_p['productPrice']);
+		}else{
+			$message="Product ID is invalid";
+		}
+	}
 
-  header("Location: index.php");
-  exit();
+	header("Location: index.php");
+	exit();
 }
 */
+
+
 ?>
 
 <!DOCTYPE html>
@@ -69,7 +71,7 @@ if(isset($_GET['action']) && $_GET['action']=="add"){
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
-  <title>ApnaBazaar</title>
+  <title>ATOMS SPS</title>
 
   <!-- CSS Files -->
   <link rel="stylesheet" href="assets/css/bootstrap.min.css">
@@ -84,106 +86,40 @@ if(isset($_GET['action']) && $_GET['action']=="add"){
   <link rel="stylesheet" href="assets/css/font-awesome.min.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href='http://fonts.googleapis.com/css?family=Roboto:300,400,500,700' rel='stylesheet'>
-  <link rel="stylesheet" href="assets/css/variant-buttons.css">
+<link rel="stylesheet" href="assets/css/variant-buttons.css">
 
-<style>
+
+  <style>
   html, body {
-    overflow-x: hidden !important;
-    width: 100% !important;
-    background-color: #f8fafc; /* Premium clean light gray-blue background */
-    color: #1e293b;
+  overflow-x: hidden !important;
+  width: 100% !important;
+}
+
+      @media (min-width: 992px) {
+  .hello {
+      overflow-x:max-width !important;
+   margin-top:120px;
+  }
+  .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+   
+  }
+  .col-*, .col {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
   }
 
-  @media (min-width: 992px) {
-    .hello {
-      overflow-x: max-width !important;
-      margin-top: 120px;
-    }
-    .row {
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-    }
-    .col-*, .col {
-      padding-left: 8px !important;
-      padding-right: 8px !important;
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-    }
-    .header {
-      display: fixed !important;
-      top: 0;
-      z-index: 1000;
-    }
-
-    .product-image {
-      width: 100%;
-      height: 160px;
-      object-fit: contain;
-      border-radius: 6px;
-      background: #ffffff;
-    }
-
-    .product-name {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #0f172a; /* Deep charcoal for elegant visibility */
-      height: 38px;
-      overflow: hidden;
-    }
-
-    .product-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, border-color 0.2s;
-    }
-
-    .product-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.05), 0 8px 8px -6px rgba(0, 0, 0, 0.05);
-      border-color: #cbd5e1;
-    }
-
-    @media (min-width: 1200px) {
-      .col-lg-2-4,
-      .col-xl-2-4 {
-        flex: 0 0 auto;
-        width: 20%;
-        max-width: 20%;
-      }
-    }
+  img {
+    max-width: 100%;
+    height: auto;
   }
-
-  @media (max-width: 768px) {
-    body {
-      padding-top: 70px;
-    }
-    body {
-      overflow-x: hidden;
-    }
-
-    .row {
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-    }
-
-    .col-*, .col {
-      padding-left: 8px !important;
-      padding-right: 8px !important;
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-    }
     .header {
+       diplay:fixed !important;
       top: 0;
       z-index: 1000;
-      box-shadow: 0 2px 10px rgba(13, 148, 136, 0.08); /* Sophisticated smooth light shadow */
+    
+ 
     }
 
     .product-image {
@@ -195,23 +131,82 @@ if(isset($_GET['action']) && $_GET['action']=="add"){
 
     .product-name {
       font-size: 0.95rem;
-      font-weight: 600;
-      color: #0f172a;
+      font-weight: 500;
       height: 38px;
       overflow: hidden;
     }
 
     .product-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px;
       transition: transform 0.2s ease-in-out;
     }
 
     .product-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    @media (min-width: 1200px) {
+      .col-lg-2-4,
+      .col-xl-2-4 {
+        flex: 0 0 auto;
+        width: 20%;
+        max-width: 20%;
+      }
+    }
+
+
+@media (max-width: 768px) {
+  body {
+    padding-top: 70px; /* mobile header height */
+  }
+   body {
+    overflow-x: hidden; /* Forcefully disables horizontal scroll */
+    
+  }
+
+  .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .col-*, .col {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+    .header {
+     
+      top: 0;
+      z-index: 1000;
+    
+      box-shadow: 0 2px 4px rgba(101, 188, 212, 0.53);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 160px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .product-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+      height: 38px;
+      overflow: hidden;
+    }
+
+    .product-card {
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     }
 
     @media (min-width: 1200px) {
@@ -223,222 +218,15 @@ if(isset($_GET['action']) && $_GET['action']=="add"){
       }
     }
     body {
-      padding-top: 60px;
-    }
-  }
-
-  /* Dropdown Selector Refresh */
-  .form-select-sm {
-    border: 1px solid #e2e8f0 !important;
-    color: #475569 !important;
-    font-weight: 500 !important;
-    border-radius: 8px !important;
-  }
-  .form-select-sm:focus {
-    border-color: #0d9488 !important;
-    box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15) !important;
-  }
-
-  /* Section Title styling */
-  .new-products h4 {
-    color: #0f172a;
-    font-weight: 700 !important;
-  }
-
-  /* Load More Button Overhaul */
-  #load-more {
-      background: #ffffff;
-      color: #0d9488;
-      border: 1.5px solid #0d9488;
-      border-radius: 24px;
-      padding: 10px 28px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.05);
-  }
-
-  /* Hover */
-  #load-more:hover {
-      background: #0d9488;
-      color: #ffffff;
-      border-color: #0d9488;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
-  }
-
-  /* Loading State CSS Adjustments */
-  #load-more.loading {
-      color: transparent !important;
-      background: transparent !important;
-      border: none !important;
-      pointer-events: none;
-  }
-
-  /* Custom Clean Continuous Spinner Integration */
-  #load-more.loading::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 36px;
-      height: 36px;
-      margin: -18px 0 0 -18px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, #0d9488, #10b981, #f8fafc, #0d9488);
-      animation: spinner-rotate 0.8s linear infinite;
-  }
-
-  #load-more.loading::after {
-      display: none !important; /* Disabled obsolete messy second indicator layer */
-  }
-
-  @keyframes spinner-rotate {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-  }
-
-  /* Premium Bottom Drawer Design Framework overrides */
-  #variantDrawerOverlay {
-    display: none;
-    position: fixed;
-    left: 0; right: 0; bottom: 0; top: 0;
-    background: rgba(15, 23, 42, 0.3);
-    backdrop-filter: blur(4px);
-    z-index: 99999;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  #variantDrawer {
-    width: 100vw;
-    max-width: 100vw;
-    background: #ffffff;
-    border-top-left-radius: 24px;
-    border-top-right-radius: 24px;
-    box-shadow: 0 -10px 25px -5px rgba(0,0,0,0.08);
-    padding: 24px 20px 20px 20px;
-    min-height: 120px;
-    max-height: 75vh;
-    overflow-y: auto;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    animation: slideUpDrawer 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  @keyframes slideUpDrawer {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-  #variantDrawerClose {
-    position: absolute;
-    top: 16px; 
-    right: 16px;
-    background: #f1f5f9;
-    border: none;
-    font-size: 20px;
-    color: #64748b;
-    cursor: pointer;
-    z-index: 100000;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: all 0.2s ease;
-  }
-  #variantDrawerClose:hover {
-    background-color: #e2e8f0;
-    color: #0f172a;
-  }
-  #variantDrawerTitle {
-    font-size: 18px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 18px;
-    text-align: left;
-  }
-  .variant-drawer-variant {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 0;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  .variant-drawer-label {
-    font-size: 15px;
-    font-weight: 600;
-    color: #334155;
-  }
-  .variant-drawer-price {
-    font-size: 15px;
-    font-weight: 700;
-    color: #0d9488;
-    margin-left: 8px;
-  }
-  .variant-drawer-btn {
-    background: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
-    color: #fff;
-    border: none;
-    border-radius: 20px;
-    padding: 8px 22px;
-    font-size: 14px;
-    font-weight: 700;
-    margin-left: 10px;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(13, 148, 136, 0.15);
-    transition: opacity 0.2s;
-  }
-  .variant-drawer-btn:hover {
-    opacity: 0.95;
-  }
-  .variant-drawer-btn.buy {
-    background: #0f172a; /* Sophisticated contrasting deep graphite obsidian accent */
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
-  }
-  @media (min-width: 601px) {
-    #variantDrawerOverlay { display: none flex; }
-  }
-  
-  hr {
-    border-top: 1px solid #e2e8f0 !important;
-    opacity: 1 !important;
-  }
-  /* 1. Body ka top padding adjust karein taaki content header ke piche na chupe */
-body {
-    background-color: #f8fafc; 
-    padding-top: 160px !important; /* Mobile aur desktop spacing adjust karne ke liye */
+  padding-top: 60px;
 }
-
-/* 2. Header ki fixed position set karein aur invalid display rule hatayein */
-.header {
-    position: fixed !important; /* display: fixed galat tha, use position: fixed kiya */
-    top: 0;
-    left: 0;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.95); 
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05); 
-    border-bottom: 1px solid #f1f5f9;
-    z-index: 999999;
-    padding: 14px 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
 }
   </style>
 </head>
-<header style="width: 100%;top: 0; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.02); border-bottom: 1px solid #f1f5f9;">
+<header style="width: 100%; position: sticky; top: 0; z-index: 1000; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
 
   <!-- Top Header -->
-  <div style="">
+  <div style="z-index:500000;">
     <?php include('includes/main-header.php'); ?>
   </div>
 
@@ -446,7 +234,7 @@ body {
 </header>
   <!-- Menu Navigation Bar -->
   
-       
+     
 <body class="cnt-home nn" style="">
 
 <!-- HEADER END -->
@@ -467,11 +255,11 @@ body {
       <form method="GET">
         <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()" style="min-width: 160px;">
           <option value="">Sort by</option>
-          <option value="price_asc" <?php if(isset($_GET['sort']) && $_GET['sort'] == 'price_asc') echo 'selected'; ?>>Price: Low to High</option>
-          <option value="price_desc" <?php if(isset($_GET['sort']) && $_GET['sort'] == 'price_desc') echo 'selected'; ?>>Price: High to Low</option>
-          <option value="newest" <?php if(isset($_GET['sort']) && $_GET['sort'] == 'newest') echo 'selected'; ?>>Newest First</option>
-          <option value="name_asc" <?php if(isset($_GET['sort']) && $_GET['sort'] == 'name_asc') echo 'selected'; ?>>Name: A to Z</option>
-          <option value="name_desc" <?php if(isset($_GET['sort']) && $_GET['sort'] == 'name_desc') echo 'selected'; ?>>Name: Z to A</option>
+          <option value="price_asc" <?php if($_GET['sort'] == 'price_asc') echo 'selected'; ?>>Price: Low to High</option>
+          <option value="price_desc" <?php if($_GET['sort'] == 'price_desc') echo 'selected'; ?>>Price: High to Low</option>
+          <option value="newest" <?php if($_GET['sort'] == 'newest') echo 'selected'; ?>>Newest First</option>
+          <option value="name_asc" <?php if($_GET['sort'] == 'name_asc') echo 'selected'; ?>>Name: A to Z</option>
+          <option value="name_desc" <?php if($_GET['sort'] == 'name_desc') echo 'selected'; ?>>Name: Z to A</option>
         </select>
       </form>
     </div>
@@ -491,6 +279,8 @@ if (isset($_GET['sort'])) {
     case 'name_desc': $sortQuery = "ORDER BY productName DESC"; break;
   }
 }
+// $ret = mysqli_query($con, "SELECT * FROM products WHERE productAvailability='In Stock' $sortQuery LIMIT $limit OFFSET $offset");
+//$ret = mysqli_query($con, "SELECT * FROM products ORDER BY (productAvailability = 'In Stock') DESC $sortQuery LIMIT $limit OFFSET $offset");
 $ret = mysqli_query($con, "SELECT * FROM products $sortQuery LIMIT $limit OFFSET $offset");
 
 ?>
@@ -501,17 +291,112 @@ if (mysqli_num_rows($ret) > 0) {
     include('includes/productgrid.php');
   }
 } else {
-  echo "<div class='col-12 text-center py-4'><p class='text-muted'>No products available right now.</p></div>";
+  echo "<div class='col-12 text-center'><p>No products available right now.</p></div>";
 }
 ?>
 </div>
 
 
 <!-- Load More Button -->
-<div style="text-align:center; margin-top: 24px; margin-bottom: 24px;">
-  <button id="load-more" class="btn load-more-btn" data-offset="<?php echo $offset + $limit; ?>">Load More</button>
+<div style="text-align:center;">
+  <button id="load-more" class="btn load-more-btn" data-offset="<?php echo $offset + $limit; ?>">Loading</button>
 </div>
+<style>
+/* Load More Button Base */
+#load-more {
+    background: #fff9c4;
+    color: #222;
+    border: 1px solid #ffe082;
+    border-radius: 18px;
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.15s, border-color 0.2s;
+}
 
+/* Hover */
+#load-more:hover {
+    background: #fff176;
+    border-color: #ffd600;
+    transform: translateY(-1px);
+}
+
+/* Loading State */
+#load-more.loading {
+    color: transparent !important;
+    background: transparent !important;
+    border: none !important;
+    pointer-events: none;
+}
+
+/* Outer ring – big and vibrant */
+#load-more.loading::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #ffd600, #ffea00, #ffc107, #ffd600);
+    box-shadow: 0 0 12px rgba(255, 193, 7, 0.6);
+    animation: spinner-morph 1.2s linear infinite, spinner-rotate 1s linear infinite;
+}
+
+/* Inner ring – smaller & complementary color */
+#load-more.loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #fff176, #ffd600, #ffca28, #fff176);
+    box-shadow: 0 0 8px rgba(255, 235, 59, 0.5);
+    animation: spinner-morph-inner 1.5s ease-in-out infinite, spinner-rotate-reverse 1.2s linear infinite;
+}
+
+@keyframes spinner-rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes spinner-rotate-reverse {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+}
+
+@keyframes spinner-morph {
+    0%,100% { border-radius: 50% 50% 50% 50%; }
+    25% { border-radius: 55% 60% 45% 50%; }
+    50% { border-radius: 60% 50% 50% 40%; }
+    75% { border-radius: 50% 40% 60% 50%; }
+}
+
+@keyframes spinner-morph-inner {
+    0%,100% { border-radius: 50% 50% 50% 50%; }
+    25% { border-radius: 60% 50% 55% 45%; }
+    50% { border-radius: 50% 60% 40% 50%; }
+    75% { border-radius: 55% 45% 50% 60%; }
+}
+
+/* Mobile tweaks */
+@media (max-width: 480px) {
+    #load-more {
+        padding: 8px 18px;
+        font-size: 14px;
+    }
+}
+
+</style>
     </div>
   </section>
 <script>
@@ -602,6 +487,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }, 3000);
   </script>
   <script>
+<!-- Removed conflicting jQuery add-to-cart handlers - now handled by productgrid.php -->
     $(document).ready(function(){ 
       $(".changecolor").switchstylesheet({ seperator:"color" });
       $('.show-theme-options').click(function(){
@@ -636,6 +522,7 @@ document.addEventListener("DOMContentLoaded", function() {
             cart.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
             cart.style.opacity = 0;
             cart.style.transform = 'translateX(-50%) translateY(30px)';
+            );
           }
         }
       });
@@ -669,18 +556,18 @@ function showVariantModal(productId, variants, productName, isBuyNow) {
     document.getElementById('variantModalTitle').textContent = productName;
     let html = '';
     variants.forEach(function(variant) {
-        html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9;">`
-            + `<div style="display:flex;align-items:center;gap:10px;">`
-            + (variant.variant_image ? `<img src="admin/productimages/${productId}/${variant.variant_image}\" style="width:38px;height:38px;object-fit:contain;border-radius:6px;">` : '')
+        html += `<div style=\"display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;\">`
+            + `<div style=\"display:flex;align-items:center;gap:10px;\">`
+            + (variant.variant_image ? `<img src=\"admin/productimages/${productId}/${variant.variant_image}\" style=\"width:38px;height:38px;object-fit:contain;border-radius:6px;\">` : '')
             + `<div>`
-            + `<div style="font-size:15px;font-weight:600;color:#1e293b;">${variant.variant_label}</div>`
-            + `<div style="font-size:14px;">`
-            + (variant.discount_percent && variant.discount_percent > 0 ? `<span style='color:#0d9488;font-weight:600;font-size:13px;margin-right:6px;'>${variant.discount_percent}% OFF</span>` : '')
-            + `<span style="color:#0f172a;font-weight:700;">₹${variant.price}</span>`
-            + (variant.mrp && variant.mrp > variant.price ? `<span style='color:#94a3b8;font-size:13px;margin-left:6px;'><del>₹${variant.mrp}</del></span>` : '')
+            + `<div style=\"font-size:15px;font-weight:600;\">${variant.variant_label}</div>`
+            + `<div style=\"font-size:14px;\">`
+            + (variant.discount_percent && variant.discount_percent > 0 ? `<span style='color:#2196f3;font-weight:600;font-size:13px;margin-right:6px;'>${variant.discount_percent}% OFF</span>` : '')
+            + `<span style=\"color:#222;font-weight:700;\">₹${variant.price}</span>`
+            + (variant.mrp && variant.mrp > variant.price ? `<span style='color:#888;font-size:13px;margin-left:6px;'><del>₹${variant.mrp}</del></span>` : '')
             + `</div></div></div>`
             
-            + (isBuyNow ? `<button class="variant-buy-btn" data-product-id="${productId}" data-variant-id="${variant.id}" style="background:#0f172a;border:none;color:#fff;font-weight:700;padding:6px 18px;border-radius:20px;cursor:pointer;font-size:14px;margin-left:8px;">BUY</button>` : `<button class="variant-add-btn" data-product-id="${productId}" data-variant-id="${variant.id}" style="background:#fff;border:1.5px solid #0d9488;color:#0d9488;font-weight:700;padding:6px 18px;border-radius:20px;cursor:pointer;font-size:14px;">ADD</button>`)
+            + (isBuyNow ? `<button class=\"variant-buy-btn\" data-product-id=\"${productId}\" data-variant-id=\"${variant.id}\" style=\"background:#ff9f00;border:none;color:#fff;font-weight:700;padding:6px 18px;border-radius:20px;cursor:pointer;font-size:15px;margin-left:8px;\">BUY</button>` : '<button class=\"variant-add-btn\" data-product-id=\"${productId}\" data-variant-id=\"${variant.id}\" style=\"background:#fff;border:1.5px solid #28a745;color:#28a745;font-weight:700;padding:6px 18px;border-radius:20px;cursor:pointer;font-size:15px;\">ADD</button>')
             + `</div>`;
     });
     document.getElementById('variantModalVariants').innerHTML = html;
@@ -714,6 +601,101 @@ setTimeout(function() {
 }, 500);
 
 </script>
+<!-- Variant Bottom Drawer 
+<style>
+#variantDrawerOverlay {
+  display: none;
+  position: fixed;
+  left: 0; right: 0; bottom: 0; top: 0;
+  background: rgba(0,0,0,0.18);
+  z-index: 99999;
+  align-items: flex-end;
+  justify-content: center;
+}
+#variantDrawer {
+  width: 100vw;
+  max-width: 100vw;
+  background: #fff;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  box-shadow: 0 -2px 16px rgba(0,0,0,0.10);
+  padding: 18px 12px 12px 12px;
+  min-height: 120px;
+  max-height: 70vh;
+  overflow-y: auto;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  animation: slideUpDrawer 0.25s cubic-bezier(.4,1.4,.6,1);
+}
+@keyframes slideUpDrawer {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+#variantDrawerClose {
+  position: absolute;
+  top: 8px; 
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  color: #888;
+  cursor: pointer;
+  z-index: 100000;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+#variantDrawerClose:hover {
+  background-color: rgba(0,0,0,0.1);
+}
+#variantDrawerTitle {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  text-align: left;
+}
+.variant-drawer-variant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+.variant-drawer-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.variant-drawer-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #222;
+  margin-left: 8px;
+}
+.variant-drawer-btn {
+  background: #fb641b;
+  color: #fff;
+  border: none;
+  border-radius: 18px;
+  padding: 6px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-left: 10px;
+  cursor: pointer;
+}
+.variant-drawer-btn.buy {
+  background: #ff9f00;
+}
+@media (min-width: 601px) {
+  #variantDrawerOverlay { display:none flex; }
+}
+</style>(mob) -->
+
 
 <div id="variantDrawerOverlay">
   <div id="variantDrawer">
@@ -732,7 +714,7 @@ window.showVariantDrawer = function(productId, variants, productName, isBuy) {
     html += '<span class="variant-drawer-price">₹' + variant.price + '</span>';
     html += '</div>';
     if (variant.stock == 0) {
-      html += '<span style="color:#fff;background:#ef4444;padding:4px 14px;border-radius:16px;font-size:14px;font-weight:700;">Out of Stock</span>';
+      html += '<span style="color:#fff;background:#dc3545;padding:4px 14px;border-radius:16px;font-size:14px;font-weight:700;">Out of Stock</span>';
     } else if (isBuy) {
       html += '<button class="variant-drawer-btn buy" data-product-id="' + productId + '" data-variant-id="' + variant.id + '">Buy</button>';
     } else {
@@ -782,19 +764,19 @@ function showNotification(message, type) {
         top: 20px;
         right: 20px;
         padding: 15px 20px;
-        border-radius: 8px;
+        border-radius: 5px;
         color: white;
-        font-weight: 600;
+        font-weight: 500;
         z-index: 10000;
         animation: slideIn 0.3s ease-out;
         max-width: 300px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     `;
     
     if (type === 'success') {
-        notification.style.backgroundColor = '#10b981'; /* Clean Mint Green */
+        notification.style.backgroundColor = '#28a745';
     } else {
-        notification.style.backgroundColor = '#ef4444'; /* Crimson Alert */
+        notification.style.backgroundColor = '#dc3545';
     }
     
     notification.textContent = message;
@@ -819,7 +801,28 @@ function showNotification(message, type) {
 }
 
 // Floating cart function
-
+let floatingCartTimeout = null;
+function updateFloatingCart(cartCount, cartTotal) {
+  const cartDiv = document.getElementById('floating-cart-beautiful');
+  if (cartCount > 0) {
+    cartDiv.innerHTML = `
+      <div class="cart-info" style="background-color:red">
+        <i class="fa fa-shopping-cart cart-icon"></i>
+        <span>${cartCount} item${cartCount > 1 ? 's' : ''} added</span>
+        <span class="cart-total">₹${cartTotal}</span>
+      </div>
+      <a href="my-cart.php" class="view-button">View Cart</a>
+    `;
+    cartDiv.style.display = 'flex';
+    
+    // Clear existing timeout
+    if (floatingCartTimeout) {
+      clearTimeout(floatingCartTimeout);
+    }
+    
+   
+  }
+}
 
 window.addToCart = function(productId, variantId) {
   console.log('addToCart function called with:', productId, variantId);
@@ -865,7 +868,7 @@ window.openVariantDrawer = function(btn) {
   var productId = $(btn).data('product-id');
   var productName = $(btn).closest('.product-card').find('.product-name').text();
   var isBuy = $(btn).hasClass('buy-now-btn');
-  if (variants.length > 1 && window.innerWidth <= 50000) 
+  if (variants.length > 1 && window.innerWidth <= 50000) //deskstop me khole ke liye 600 se 50000 kar diya hu 
   {
     window.showVariantDrawer(productId, variants, productName, isBuy);
   }
@@ -906,7 +909,9 @@ $(function() {
 </script>
 
 <!-- Floating Cart Element -->
+
 <?php include('includes/view-cart.php'); ?>
+</style>
 
 </body>
 </html>

@@ -348,10 +348,10 @@
       </div>
     </div>
     <a href="product-details?pid=<?php echo $row['id']; ?>">
-    <img 
-    src="<?php echo getProductImage($row['id'], $row['productImage1']); ?>" 
-    alt="<?php echo htmlentities($row['productName']); ?>"
-    class="product-img">
+     <img 
+  src="assets/placeholder.jpg" 
+  data-src="admin/productimages/<?php echo $row['id']; ?>/<?php echo $row['productImage1']; ?>" 
+  class="lazy-img product-img" >
     </a>
 
     <div style="margin-top: 8px;">
@@ -359,7 +359,6 @@
         <?php echo htmlentities($row['productName']); ?>
       </div>
       <?php
-     include('config.php'); 
       $product_id = $row['id'];
       $variant_sql = mysqli_query($con, "SELECT id, price, variant_label, stock FROM product_variants WHERE product_id = $product_id AND slot = '1' ORDER BY price ASC");
       $variants = [];
