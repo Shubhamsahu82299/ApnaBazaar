@@ -374,7 +374,6 @@ if (isset($_POST['login'])) {
 </div>
 
 <?php 
-  if(file_exists('includes/brands-slider.php')) { include('includes/brands-slider.php'); }
   if(file_exists('includes/footer.php')) { include('includes/footer.php'); }
 ?>
 

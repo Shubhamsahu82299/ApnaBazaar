@@ -1,6 +1,33 @@
 <?php
-
 include('includes/config.php');
+
+// Ensure stock management functions are globally loaded for this script
+if (file_exists('includes/stock-management.php')) {
+    include_once('includes/stock-management.php');
+}
+
+// Fallback helper functions if stock-management.php is missing
+if (!function_exists('checkVariantStock')) {
+    function checkVariantStock($con, $variant_id, $qty) {
+        $stmt = $con->prepare("SELECT stock FROM product_variants WHERE id = ?");
+        $stmt->bind_param("i", $variant_id);
+        $stmt->execute();
+        $res = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return ($res && $res['stock'] >= $qty);
+    }
+}
+
+if (!function_exists('checkProductStock')) {
+    function checkProductStock($con, $product_id, $qty) {
+        $stmt = $con->prepare("SELECT productAvailability FROM products WHERE id = ?");
+        $stmt->bind_param("i", $product_id);
+        $stmt->execute();
+        $res = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return ($res && $res['productAvailability'] === 'In Stock');
+    }
+}
 
 header('Content-Type: application/json');
 
@@ -10,13 +37,11 @@ $action = isset($_POST['action']) ? $_POST['action'] : '';
 $qty = isset($_POST['quantity']) ? intval($_POST['quantity']) : 1;
 $variant_id = isset($_POST['variant_id']) ? intval($_POST['variant_id']) : 0;
 
-// Validate product ID
 if ($id <= 0) {
     echo json_encode(['error' => 'Invalid product ID']);
     exit;
 }
 
-// Initialize cart if not exists
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
@@ -25,19 +50,16 @@ try {
     switch ($action) {
         case 'add':
             if (isset($_SESSION['cart'][$id])) {
-                // Check stock before incrementing
                 $current_qty = $_SESSION['cart'][$id]['quantity'];
                 $new_qty = $current_qty + 1;
-                $variant_id = isset($_SESSION['cart'][$id]['variant_id']) ? $_SESSION['cart'][$id]['variant_id'] : null;
+                $v_id = isset($_SESSION['cart'][$id]['variant_id']) ? $_SESSION['cart'][$id]['variant_id'] : null;
                 
-                if ($variant_id) {
-                    // Check variant stock
-                    if (!checkVariantStock($con, $variant_id, $new_qty)) {
+                if ($v_id) {
+                    if (!checkVariantStock($con, $v_id, $new_qty)) {
                         echo json_encode(['error' => 'Cannot add more items - insufficient stock']);
                         exit;
                     }
                 } else {
-                    // Check product stock
                     if (!checkProductStock($con, $id, $new_qty)) {
                         echo json_encode(['error' => 'Cannot add more items - insufficient stock']);
                         exit;
@@ -46,8 +68,7 @@ try {
                 
                 $_SESSION['cart'][$id]['quantity'] = $new_qty;
             } else {
-                // If variant_id is provided, use variant price/label
-                if ($variant_id) {
+                if ($variant_id > 0) {
                     $stmt = $con->prepare("SELECT id, price, variant_label FROM product_variants WHERE id = ? AND product_id = ? LIMIT 1");
                     $stmt->bind_param("ii", $variant_id, $id);
                     $stmt->execute();
@@ -58,7 +79,7 @@ try {
                             'variant_id' => $variant_id,
                             'variant_label' => $v['variant_label'],
                             'price' => $v['price'],
-                            'name' => '', // can fetch product name if needed
+                            'name' => $v['variant_label']
                         ];
                     } else {
                         echo json_encode(['error' => 'Variant not found or invalid']);
@@ -66,20 +87,13 @@ try {
                     }
                     $stmt->close();
                 } else {
-                    // Include stock management functions
-                    include('includes/stock-management.php');
-                    
-                    // Check if product has variants with stock
                     $variant_stmt = $con->prepare("SELECT id, price, variant_label, stock FROM product_variants WHERE product_id = ? AND stock > 0 ORDER BY stock DESC LIMIT 1");
                     $variant_stmt->bind_param("i", $id);
                     $variant_stmt->execute();
                     $variant_result = $variant_stmt->get_result();
                     
                     if ($variant_result->num_rows > 0) {
-                        // Product has variants with stock, use variant with highest stock
                         $variant_row = $variant_result->fetch_assoc();
-                        
-                        // Double-check variant stock before adding to cart
                         if (checkVariantStock($con, $variant_row['id'], 1)) {
                             $_SESSION['cart'][$id] = [
                                 'quantity' => 1, 
@@ -92,13 +106,11 @@ try {
                             exit;
                         }
                     } else {
-                        // Check if product has sufficient stock
                         if (!checkProductStock($con, $id, 1)) {
                             echo json_encode(['error' => 'Product is out of stock']);
                             exit;
                         }
                         
-                        // Use prepared statement to prevent SQL injection
                         $stmt = $con->prepare("SELECT id, productPrice, productName FROM products WHERE id = ? AND productAvailability = 'In Stock' LIMIT 1");
                         $stmt->bind_param("i", $id);
                         $stmt->execute();
@@ -123,23 +135,19 @@ try {
         case 'update':
             if (isset($_SESSION['cart'][$id])) {
                 if ($qty > 0) {
-                    // Check stock before updating quantity
-                    $variant_id = isset($_SESSION['cart'][$id]['variant_id']) ? $_SESSION['cart'][$id]['variant_id'] : null;
+                    $v_id = isset($_SESSION['cart'][$id]['variant_id']) ? $_SESSION['cart'][$id]['variant_id'] : null;
                     
-                    if ($variant_id) {
-                        // Check variant stock
-                        if (!checkVariantStock($con, $variant_id, $qty)) {
+                    if ($v_id) {
+                        if (!checkVariantStock($con, $v_id, $qty)) {
                             echo json_encode(['error' => 'Insufficient stock for requested quantity']);
                             exit;
                         }
                     } else {
-                        // Check product stock
                         if (!checkProductStock($con, $id, $qty)) {
                             echo json_encode(['error' => 'Insufficient stock for requested quantity']);
                             exit;
                         }
                     }
-                    
                     $_SESSION['cart'][$id]['quantity'] = $qty;
                 } else {
                     unset($_SESSION['cart'][$id]);
@@ -156,12 +164,11 @@ try {
             exit;
     }
 
-    // Count total items and total price in cart
     $totalItems = 0;
     $totalPrice = 0;
-    foreach ($_SESSION['cart'] as $id => $item) {
+    foreach ($_SESSION['cart'] as $c_id => $item) {
         $totalItems += $item['quantity'];
-        $totalPrice += $item['quantity'] * $item['price'];
+        $totalPrice += ($item['quantity'] * $item['price']);
     }
 
     $itemQty = isset($_SESSION['cart'][$id]) ? $_SESSION['cart'][$id]['quantity'] : 0;
@@ -169,9 +176,10 @@ try {
     echo json_encode([
         'success' => true,
         'itemQty' => $itemQty,
+        'newQty' => $itemQty,
         'cartCount' => $totalItems,
         'cartTotal' => $totalPrice,
-        'message' => 'Item Added To Cart'
+        'message' => 'Item Added To Cart Successfully'
     ]);
 
 } catch (Exception $e) {
