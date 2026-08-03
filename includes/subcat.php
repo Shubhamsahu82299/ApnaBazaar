@@ -3,6 +3,7 @@
   <div class="category-bar-container">
     <div class="category-bar" id="categoryScroll">
       <?php 
+      include('config.php'); 
       $sql = mysqli_query($con, "SELECT id, categoryName FROM category");
       while($row = mysqli_fetch_array($sql)) {
         $icon = match(strtolower($row['categoryName'])) {

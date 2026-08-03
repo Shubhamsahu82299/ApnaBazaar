@@ -281,6 +281,7 @@
         <?php echo htmlentities($row['productName']); ?>
       </div>
       <?php
+  include('config.php'); 
       $product_id = $row['id'];
       $variant_sql = mysqli_query($con, "SELECT id, price, variant_label FROM product_variants WHERE product_id = $product_id ORDER BY price ASC");
       $variants = [];

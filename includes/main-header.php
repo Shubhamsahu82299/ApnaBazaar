@@ -2,7 +2,7 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 ini_set('log_errors', 1);
-
+include('config.php'); 
 // 1. Session configurations
 ini_set('session.cookie_lifetime', 60*60*24*30);
 ini_set('session.gc_maxlifetime', 60*60*24*30);
@@ -19,7 +19,6 @@ if (session_status() === PHP_SESSION_NONE) {
      
 }
 
-include('includes/config.php');
 
 // Persistent login: check cookie if session not set
 if (!isset($_SESSION['login']) && isset($_COOKIE['auth_token'])) {

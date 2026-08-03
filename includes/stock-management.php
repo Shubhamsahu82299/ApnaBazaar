@@ -3,7 +3,7 @@
  * Stock Management Functions
  * This file contains functions to handle stock updates and availability management
  */
-
+include('config.php'); 
 /**
  * Update product stock when order is placed
  * @param mysqli $conn Database connection

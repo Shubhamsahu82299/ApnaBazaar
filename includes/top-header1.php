@@ -1,6 +1,11 @@
 <div class="account-wrapper">
 <?php 
-if (isset($_SESSION['login']) && $_SESSION['login']) {
+include('config.php'); 
+// Standardized Session Auth Check
+$isLoggedIn = isset($_SESSION['login']) && !empty($_SESSION['login']);
+
+if ($isLoggedIn) {
+    // Dynamic Time-Based Greeting
     $hour = date('H');
     if ($hour >= 5 && $hour < 12) {
         $greeting = "Good Morning";
@@ -19,12 +24,20 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
         $icon = "fas fa-star";
         $colorClass = "night";
     }
+
+    // Safe Username Fallback (Agar username set na ho toh Email ka Name use hoga)
+    if (!empty($_SESSION['username'])) {
+        $displayName = $_SESSION['username'];
+    } else {
+        $emailParts = explode('@', $_SESSION['login']);
+        $displayName = ucfirst($emailParts[0]);
+    }
 ?>
-  <button class="account-toggle-btn <?php echo $colorClass; ?>" onclick="toggleAccountMenu()">
+  <button class="account-toggle-btn <?php echo $colorClass; ?>" onclick="toggleAccountMenu(event)">
     <i class="<?php echo $icon; ?>"></i>
     <div class="text-container">
       <span class="greeting"><?php echo $greeting; ?></span>
-      <span class="username"><?php echo htmlentities($_SESSION['username']); ?></span>
+      <span class="username"><?php echo htmlentities($displayName); ?></span>
     </div>
   </button>
 <?php 
@@ -34,7 +47,7 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
     <i class="fas fa-user-circle"></i>
     <div class="text-container">
       <span class="greeting">Welcome</span>
-      <span class="username">Login</span>
+      <span class="username">Login / Sign Up</span>
     </div>
   </a>
 <?php 
@@ -43,10 +56,11 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
 
   <div class="account-menu" id="accountMenu">
     <ul>
-      <?php if(!isset($_SESSION['login']) || strlen($_SESSION['login']) == 0) { ?>
+      <?php if (!$isLoggedIn) { ?>
         <li><a href="login.php"><i class="fas fa-sign-in-alt"></i> Login</a></li>
       <?php } else { ?>
         <li><a href="my-account.php"><i class="fas fa-user-cog"></i> My Account</a></li>
+        <li><a href="order-history.php"><i class="fas fa-box-open"></i> My Orders</a></li>
         <li><a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
       <?php } ?>
     </ul>
@@ -60,20 +74,19 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
   padding: 0px 4px;
   position: relative;
   background: transparent;
-  flex-shrink: 0; /* Layout shrink compression control injection */
+  flex-shrink: 0;
 }
 
-/* Base Light Premium Button Interface */
 .account-toggle-btn {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 2px 10px;
-  width: 130px; /* Layout constraint matching standard framework */
+  width: 130px;
   height: 35px;
   border-radius: 10px;
-  border: 1px solid #e2e8f0; /* Soft border trace */
-  background-color: #ffffff; /* Crisp white background base */
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
   cursor: pointer;
   text-decoration: none;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -86,7 +99,6 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
   transform: translateY(-1px);
 }
 
-/* High Contrast Responsive Text Configuration */
 .text-container {
   display: flex;
   flex-direction: column;
@@ -99,7 +111,7 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
 .greeting {
   font-size: 9px;
   font-weight: 600;
-  color: #64748b; /* Muted modern slate for sub-labels */
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.2px;
   white-space: nowrap;
@@ -108,7 +120,7 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
 .username {
   font-size: 11px;
   font-weight: 700;
-  color: #1e293b; /* Strong deep value dark slate gray */
+  color: #1e293b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -116,14 +128,13 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
   text-align: left;
 }
 
-/* Time-based Premium Adaptive Icon Color Accent Mapping */
-.account-toggle-btn.morning i { color: #f59e0b; }    /* Golden Amber Sun */
-.account-toggle-btn.afternoon i { color: #10b981; }  /* Emerald Green Leaf */
-.account-toggle-btn.evening i { color: #f43f5e; }    /* Coral Sunrise Pink Moon */
-.account-toggle-btn.night i { color: #6366f1; }      /* Premium Indigo Star/User */
+.account-toggle-btn.morning i { color: #f59e0b; }
+.account-toggle-btn.afternoon i { color: #10b981; }
+.account-toggle-btn.evening i { color: #f43f5e; }
+.account-toggle-btn.night i { color: #6366f1; }
 
 .account-toggle-btn i {
-  font-size: 14px; /* Slightly upscaled for pixel-perfect clarity */
+  font-size: 14px;
   transition: transform 0.2s;
   flex-shrink: 0;
 }
@@ -132,7 +143,6 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
   transform: scale(1.08);
 }
 
-/* Premium Light Menu Dropdown Stack */
 .account-menu {
   display: none;
   position: absolute;
@@ -182,14 +192,13 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
 
 .account-menu a:hover {
   background-color: #f1f5f9;
-  color: #0d9488; /* Accent signature brand teal on hover selection */
+  color: #0d9488;
 }
 
 .account-menu a:hover i {
   color: #0d9488;
 }
 
-/* Compact Responsive Media Query Adjustments */
 @media (max-width: 768px) {
   .account-wrapper { justify-content: center; }
   .account-toggle-btn { 
@@ -204,12 +213,12 @@ if (isset($_SESSION['login']) && $_SESSION['login']) {
 </style>
 
 <script>
-function toggleAccountMenu(){
+function toggleAccountMenu(e){
+  if(e) e.stopPropagation();
   const menu = document.getElementById('accountMenu');
-  menu.classList.toggle('show');
+  if(menu) menu.classList.toggle('show');
 }
 
-// Close account menu dropdown automatically when user clicks anywhere outside
 window.addEventListener('click', function(e) {
   const wrapper = document.querySelector('.account-wrapper');
   if (wrapper && !wrapper.contains(e.target)) {

@@ -1,5 +1,5 @@
 <?php
-
+include('config.php'); 
 header('Content-Type: application/json');
 
 if (!empty($_SESSION['shippingAddress'])) {

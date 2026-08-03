@@ -1,5 +1,5 @@
 <?php
-
+include('config.php'); 
 
 // Get POSTed JSON data
 $data = json_decode(file_get_contents("php://input"), true);

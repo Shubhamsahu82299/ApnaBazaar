@@ -1,4 +1,4 @@
-<?php
+<?php include('config.php'); 
 function haversineGreatCircleDistance($latitudeFrom, $longitudeFrom, $latitudeTo, $longitudeTo, $earthRadius = 6371)
 {
     // convert from degrees to radians

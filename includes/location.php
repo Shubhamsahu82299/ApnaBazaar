@@ -1,4 +1,5 @@
 <?php
+include('config.php'); 
   $waPhone = "918668464275";  // admin WhatsApp number (country code+number, no + sign)
   
   $userId = $_SESSION['id'];

@@ -1,7 +1,7 @@
 <?php
 // ======= side-menu.php =======
 
-include('includes/config.php');
+include('config.php'); 
 
 $currentSubId = $_GET['scid'] ?? 0;
 $currentCatId = $_GET['cid'] ?? 0;

@@ -326,6 +326,7 @@
 </head>
 <body>
 <?php
+include('config.php'); 
 if (!isset($row) || !is_array($row)) {
     echo '<!-- $row not set or not array -->';
     return;

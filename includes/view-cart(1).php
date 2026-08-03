@@ -1,4 +1,5 @@
 <?php
+include('config.php'); 
 $cartItem = isset($_SESSION['cart']) ? count($_SESSION['cart']) : 0;
 $cartItemCount = max(0, $cartItem - 1);
 ?>

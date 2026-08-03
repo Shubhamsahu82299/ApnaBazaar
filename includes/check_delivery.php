@@ -1,6 +1,6 @@
 <?php
 
-
+include('config.php'); 
 $store_lat = 21.1657; // Maitri Kunj, Risali
 $store_lng = 81.3207;
 $radius_km = 15;

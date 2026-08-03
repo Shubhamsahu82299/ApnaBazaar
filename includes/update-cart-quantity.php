@@ -1,6 +1,6 @@
 <?php
 
-include('includes/config.php');
+include('config.php'); 
 
 $productId = intval($_POST['id']);
 $quantity = intval($_POST['quantity']);

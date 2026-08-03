@@ -2,7 +2,6 @@
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
-session_start();
 include('includes/config.php');
 if(isset($_GET['action']) && $_GET['action']=="buynow"){
     // Clear any previous Buy Now product
@@ -87,7 +86,7 @@ if(isset($_GET['action']) && $_GET['action']=="add"){
   <link href='http://fonts.googleapis.com/css?family=Roboto:300,400,500,700' rel='stylesheet'>
   <link rel="stylesheet" href="assets/css/variant-buttons.css">
 
-  <style>
+<style>
   html, body {
     overflow-x: hidden !important;
     width: 100% !important;

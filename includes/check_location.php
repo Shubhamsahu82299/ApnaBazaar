@@ -1,5 +1,5 @@
 <?php
-
+include('config.php');  
 $response = ['locationExists' => false];
 
 if (isset($_SESSION['user_location'])) {

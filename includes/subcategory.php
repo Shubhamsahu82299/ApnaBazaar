@@ -1,6 +1,7 @@
 <div style="">
   <div class="subcat-scroll-container">
     <?php 
+    include('config.php'); 
       $activeSub = isset($_GET['scid']) ? intval($_GET['scid']) : 0;
       $sql = mysqli_query($con, "SELECT id, subcategory FROM subcategory WHERE categoryid='$cid'");
       while ($row = mysqli_fetch_array($sql)) { 
