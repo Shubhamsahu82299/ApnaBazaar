@@ -77,6 +77,42 @@ $db_offset = defined('DB_OFFSET') ? DB_OFFSET : '+05:30';
 mysqli_query($con, "SET time_zone = '" . $db_offset . "'");
 
 // =========================================================================
+// 🔑 VERCEL SERVERLESS AUTO-AUTHENTICATION ENGINE (Cookie Auto-Login)
+// =========================================================================
+if (!isset($_SESSION['login']) && isset($_COOKIE['auth_token'])) {
+    $token_parts = explode(':', $_COOKIE['auth_token']);
+    if (count($token_parts) === 2) {
+        list($selector, $validator) = $token_parts;
+        
+        $stmt = mysqli_prepare($con, "SELECT * FROM auth_tokens WHERE selector = ? AND expires >= NOW()");
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, 's', $selector);
+            mysqli_stmt_execute($stmt);
+            $res = mysqli_stmt_get_result($stmt);
+            $token = mysqli_fetch_assoc($res);
+            mysqli_stmt_close($stmt);
+
+            if ($token && password_verify($validator, $token['validator'])) {
+                $uid = intval($token['user_id']);
+                $stmt_u = mysqli_prepare($con, "SELECT * FROM users WHERE id = ?");
+                if ($stmt_u) {
+                    mysqli_stmt_bind_param($stmt_u, 'i', $uid);
+                    mysqli_stmt_execute($stmt_u);
+                    $user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_u));
+                    mysqli_stmt_close($stmt_u);
+
+                    if ($user) {
+                        $_SESSION['login'] = $user['email'];
+                        $_SESSION['id'] = $user['id'];
+                        $_SESSION['username'] = $user['name'];
+                    }
+                }
+            }
+        }
+    }
+}
+
+// =========================================================================
 // ✨ GLOBAL IMAGE RESOLVER ENGINE ✨
 // =========================================================================
 if (!function_exists('getProductImage')) {
